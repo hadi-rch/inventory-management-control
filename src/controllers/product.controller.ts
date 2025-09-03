@@ -33,11 +33,19 @@ export const getAllProductsHandler = async (req: Request, res: Response) => {
         const page = parseInt(req.query.page as string) || 1;
         const limit = parseInt(req.query.limit as string) || 10;
 
+        const search = req.query.search as string | undefined;
+        const categoryId = req.query.categoryId as string | undefined;
+        const brandId = req.query.brandId as string | undefined;
+
+
         if (page <= 0 || limit <= 0) {
             return res.status(400).json({ message: 'Page and limit must be positive integers.' });
         }
 
-        const result = await productService.getAllProducts(page, limit);
+        const filters = { search, categoryId, brandId };
+
+
+        const result = await productService.getAllProducts(page, limit, filters);
         res.status(200).json(result);
     } catch (error) {
         res.status(500).json({ message: "error get products", error })

@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma";
+import { Prisma } from "@prisma/client";
 
 export interface ProductData {
     name: string;
@@ -8,20 +9,46 @@ export interface ProductData {
     brandId: string;
 }
 
-export const getAllProducts = async (page: number, limit: number) => {
+export interface ProductFilter {
+    search?: string,
+    categoryId?: string,
+    brandId?: string,
+}
+
+export const getAllProducts = async (page: number, limit: number, filters: ProductFilter) => {
 
     const skip = (page - 1) * limit;
+
+    const where: Prisma.ProductWhereInput = {};
+
+    if (filters.search) {
+        where.name = {
+            contains: filters.search,
+            mode: 'insensitive', 
+        };
+    }
+
+    if (filters.categoryId) {
+        where.categoryId = filters.categoryId;
+    }
+
+    if (filters.brandId) {
+        where.brandId = filters.brandId;
+    }
 
     const [products, totalProducts] = await prisma.$transaction([
         prisma.product.findMany({
             skip: skip,
             take: limit,
+            where,
             include: {
                 category: true,
                 brand: true,
             },
         }),
-        prisma.product.count(),
+        prisma.product.count({
+            where
+        }),
     ]);
 
     const totalPages = Math.ceil(totalProducts / limit);
@@ -32,10 +59,9 @@ export const getAllProducts = async (page: number, limit: number) => {
             totalProducts,
             totalPages,
             currentPage: page,
-            limit
-        }
-    }
-
+            limit,
+        },
+    };
 };
 
 export const createProduct = async (data: ProductData) => {
