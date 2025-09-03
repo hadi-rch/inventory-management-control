@@ -120,3 +120,45 @@ export const deleteProductHandler = async (req: Request, res: Response) => {
         res.status(500).json({ message: 'Error deleting product', error });
     }
 };
+
+export const addStockHandler = async (req: Request, res: Response) => {
+    try {
+        const { id } = req.params;
+        const { quantity } = req.body;
+
+        if (typeof quantity !== 'number' || quantity <= 0) {
+            return res.status(400).json({ message: 'Quantity must be a positive number.' });
+        }
+
+        const updatedProduct = await productService.addStock(id, quantity);
+        res.status(200).json(updatedProduct);
+    } catch (error: any) {
+        if (error.code === 'P2025') {
+            return res.status(404).json({ message: 'Product not found' });
+        }
+        res.status(500).json({ message: 'Error adding stock', error });
+    }
+};
+
+export const removeStockHandler = async (req: Request, res: Response) => {
+    try {
+        const { id } = req.params;
+        const { quantity } = req.body;
+
+        if (typeof quantity !== 'number' || quantity <= 0) {
+            return res.status(400).json({ message: 'Quantity must be a positive number.' });
+        }
+
+        const updatedProduct = await productService.removeStock(id, quantity);
+        res.status(200).json(updatedProduct);
+    } catch (error: any) {
+        // Menangkap error custon dari service
+        if (error.message === 'Insufficient stock') {
+            return res.status(400).json({ message: error.message });
+        }
+        if (error.message === 'Product not found' || error.code === 'P2025') {
+            return res.status(404).json({ message: 'Product not found' });
+        }
+        res.status(500).json({ message: 'Error removing stock', error });
+    }
+};
