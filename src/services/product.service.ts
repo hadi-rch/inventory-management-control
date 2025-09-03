@@ -24,7 +24,7 @@ export const getAllProducts = async (page: number, limit: number, filters: Produ
     if (filters.search) {
         where.name = {
             contains: filters.search,
-            mode: 'insensitive', 
+            mode: 'insensitive',
         };
     }
 
@@ -106,4 +106,44 @@ export const deleteProduct = async (id: string) => {
     await prisma.product.delete({
         where: { id },
     });
+};
+
+export const addStock = async (id: string, quantity: number) => {
+    return await prisma.product.update({
+        where: { id },
+        data: {
+            stock: {
+                increment: quantity,
+            },
+        },
+    });
+};
+
+export const removeStock = async (id: string, quantity: number) => {
+    const updatedProduct = await prisma.$transaction(async (tx) => {
+        const product = await tx.product.findUnique({
+            where: { id },
+        });
+
+        if (!product) {
+            throw new Error('Product not found');
+        }
+
+        if (product.stock < quantity) {
+            throw new Error('Insufficient stock');
+        }
+
+        const updated = await tx.product.update({
+            where: { id: product.id },
+            data: {
+                stock: {
+                    decrement: quantity,
+                },
+            },
+        });
+
+        return updated;
+    });
+
+    return updatedProduct;
 };
