@@ -8,14 +8,34 @@ export interface ProductData {
     brandId: string;
 }
 
-export const getAllProcusts = async () => {
-    const products = await prisma.product.findMany({
-        include: {
-            category: true,
-            brand: true,
+export const getAllProducts = async (page: number, limit: number) => {
+
+    const skip = (page - 1) * limit;
+
+    const [products, totalProducts] = await prisma.$transaction([
+        prisma.product.findMany({
+            skip: skip,
+            take: limit,
+            include: {
+                category: true,
+                brand: true,
+            },
+        }),
+        prisma.product.count(),
+    ]);
+
+    const totalPages = Math.ceil(totalProducts / limit);
+
+    return {
+        data: products,
+        meta: {
+            totalProducts,
+            totalPages,
+            currentPage: page,
+            limit
         }
-    })
-    return products
+    }
+
 };
 
 export const createProduct = async (data: ProductData) => {
