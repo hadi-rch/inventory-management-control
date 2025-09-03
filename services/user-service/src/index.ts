@@ -1,5 +1,6 @@
 import express from 'express';
 import dotenv from 'dotenv';
+import userRoutes from './routes/user.routes';
 
 dotenv.config();
 
@@ -9,9 +10,7 @@ const PORT = process.env.PORT || 3002;
 
 app.use(express.json());
 
-app.get('/api/users', (req, res) => {
-    res.status(200).json({ status: 'User Service is running' });
-});
+app.use('/api/users', userRoutes);
 
 app.listen(PORT, () => {
     console.log(`User Service is listening on port ${PORT}`);
