@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { createUser, loginUser } from '../services/user.service';
+import { createUser, getAllUsers, loginUser } from '../services/user.service';
 
 const validateRegistrationInput = (body: any): { error: string | null } => {
     const { name, email, password } = body;
@@ -43,7 +43,8 @@ export const registerUserHandler = async (req: Request, res: Response) => {
 
         const { name, email, password } = req.body;
 
-        const user = await createUser({ name, email, password });
+        // Assign default role 'USER' (adjust as needed)
+        const user = await createUser({ name, email, password, role: 'USER' });
         res.status(201).json(user);
 
     } catch (error: any) {
@@ -80,4 +81,13 @@ export const getMeHandler = async (req: Request, res: Response) => {
     const user = req.user;
 
     res.status(200).json(user);
+};
+
+export const getAllUsersHandler = async (req: Request, res: Response) => {
+    try {
+        const users = await getAllUsers();
+        res.status(200).json(users);
+    } catch (error) {
+        res.status(500).json({ message: 'Error getting users' });
+    }
 };

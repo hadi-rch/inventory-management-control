@@ -28,7 +28,7 @@ export const loginUser = async (input: Pick<User, 'email' | 'password'>): Promis
         }
     });
 
-    if (!user || !(await bcrypt.compare(input.password, user.password))) { 
+    if (!user || !(await bcrypt.compare(input.password, user.password))) {
         throw new Error('Invalid email or password');
     }
 
@@ -53,4 +53,13 @@ export const getUserById = async (id: string): Promise<UserData | null> => {
 
     const { password, ...userWithoutPassword } = user;
     return userWithoutPassword;
+};
+
+export const getAllUsers = async (): Promise<UserData[]> => {
+    const users = await prisma.user.findMany();
+    
+    return users.map(user => {
+        const { password, ...userWithoutPassword } = user;
+        return userWithoutPassword;
+    });
 };
