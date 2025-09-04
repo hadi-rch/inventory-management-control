@@ -68,8 +68,16 @@ export const loginUserHandler = async (req: Request, res: Response) => {
 
     } catch (error: any) {
         if (error.message === 'Invalid email or password') {
-            return res.status(401).json({ message: error.message }); 
+            return res.status(401).json({ message: error.message });
         }
         res.status(500).json({ message: 'Error logging in', error });
     }
+};
+
+export const getMeHandler = async (req: Request, res: Response) => {
+    // Data 'user' sudah dilampirkan oleh authMiddleware
+    // Kita bisa langsung mengaksesnya dari req.user
+    const user = req.user;
+
+    res.status(200).json(user);
 };
