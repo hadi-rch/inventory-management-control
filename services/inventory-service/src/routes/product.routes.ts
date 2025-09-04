@@ -10,16 +10,18 @@ import {
     removeStockHandler,
 } from '../controllers/product.controller';
 
+import { authMiddleware } from '../middleware/auth.middleware';
+
 const router = Router();
 
 router.get('/', getAllProductsHandler);
-router.post('/', createProductHandler);
 router.get('/:id', getProductByIdHandler);
-router.put('/:id', updateProductHandler);
-router.delete('/:id', deleteProductHandler);
 
-router.post('/:id/stock-in', addStockHandler);
-router.post('/:id/stock-out', removeStockHandler);
+router.post('/',authMiddleware, createProductHandler);
+router.put('/:id',authMiddleware, updateProductHandler);
+router.delete('/:id',authMiddleware, deleteProductHandler);
+router.post('/:id/stock-in',authMiddleware, addStockHandler);
+router.post('/:id/stock-out',authMiddleware, removeStockHandler);
 
 
 export default router;
