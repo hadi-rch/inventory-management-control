@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { createUser } from '../services/user.service';
+import { createUser, loginUser } from '../services/user.service';
 
 const validateRegistrationInput = (body: any): { error: string | null } => {
     const { name, email, password } = body;
@@ -53,3 +53,23 @@ export const registerUserHandler = async (req: Request, res: Response) => {
         res.status(500).json({ message: "error create user", error });
     }
 }
+
+export const loginUserHandler = async (req: Request, res: Response) => {
+    try {
+        const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({ message: 'Email and password are required' });
+        }
+
+        const { token } = await loginUser({ email, password });
+
+        res.status(200).json({ token });
+
+    } catch (error: any) {
+        if (error.message === 'Invalid email or password') {
+            return res.status(401).json({ message: error.message }); 
+        }
+        res.status(500).json({ message: 'Error logging in', error });
+    }
+};
